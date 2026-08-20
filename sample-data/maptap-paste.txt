@@ -1,0 +1,16 @@
+Player One
+www.maptap.gg January 1
+95a 90b 85c 80d 75e
+Final score: 850
+
+Player Two
+www.maptap.gg January 1
+98a 92b 90c 88d 80e
+Final score: 900
+
+Player Three
+www.maptap.gg January 1
+88a 84b 80c 76d 72e
+Final score: 800
+
+Some ordinary group-chat commentary can appear here and will be ignored.

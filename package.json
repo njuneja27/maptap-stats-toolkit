@@ -1,0 +1,11 @@
+{
+  "name": "maptap-stats-toolkit",
+  "version": "0.1.0",
+  "description": "Local MapTap iMessage parser, statistics toolkit, and share-card generator",
+  "license": "MIT",
+  "private": false,
+  "scripts": {
+    "test": "node --test tests/maptap.test.js",
+    "generate:share-card": "node scripts/generate_share_card.js"
+  }
+}

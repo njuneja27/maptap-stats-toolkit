@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MapTap Stats</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5f4f0;
+        --surface: #ffffff;
+        --surface-alt: #efede6;
+        --text: #26231f;
+        --muted: #6f6a61;
+        --border: #d8d3c8;
+        --primary: #2f6f4e;
+        --primary-dark: #24573e;
+        --accent: #a64935;
+        --focus: #d1973b;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Helvetica Neue",
+          sans-serif;
+        font-size: 15px;
+        line-height: 1.45;
+      }
+
+      button,
+      input,
+      textarea {
+        font: inherit;
+      }
+
+      button {
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--surface);
+        color: var(--text);
+        cursor: pointer;
+        min-height: 38px;
+        padding: 7px 12px;
+      }
+
+      button:hover {
+        border-color: #b9b1a2;
+      }
+
+      button.primary {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #fff;
+      }
+
+      button.primary:hover {
+        background: var(--primary-dark);
+      }
+
+      .app {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: 24px;
+        font-weight: 700;
+      }
+
+      h2 {
+        font-size: 17px;
+        font-weight: 700;
+      }
+
+      h3 {
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(360px, 0.82fr) minmax(520px, 1.18fr);
+        gap: 20px;
+        align-items: start;
+      }
+
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+
+      .input-panel {
+        display: flex;
+        flex-direction: column;
+        min-height: calc(100vh - 90px);
+      }
+
+      .panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .count {
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      label {
+        display: block;
+        font-weight: 650;
+      }
+
+      textarea {
+        width: 100%;
+        flex: 1;
+        min-height: 520px;
+        resize: vertical;
+        border: 0;
+        border-radius: 0;
+        padding: 16px;
+        background: var(--surface);
+        color: var(--text);
+        outline: none;
+      }
+
+      textarea:focus,
+      input:focus,
+      button:focus-visible {
+        outline: 3px solid color-mix(in srgb, var(--focus) 36%, transparent);
+        outline-offset: 2px;
+      }
+
+      .right-stack {
+        display: grid;
+        gap: 16px;
+      }
+
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .metric {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px;
+        min-width: 0;
+      }
+
+      .metric .label {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .metric .value {
+        margin-top: 4px;
+        font-size: 22px;
+        font-weight: 750;
+        line-height: 1.1;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+      }
+
+      th {
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .number {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .empty {
+        padding: 24px 16px;
+        color: var(--muted);
+      }
+
+      .day-list {
+        display: grid;
+        gap: 12px;
+        padding: 12px;
+      }
+
+      .day {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .day-title {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 12px;
+        background: var(--surface-alt);
+      }
+
+      .day-title span {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .placements {
+        display: grid;
+      }
+
+      .placement {
+        display: grid;
+        grid-template-columns: 48px minmax(120px, 1fr) auto;
+        gap: 12px;
+        align-items: center;
+        padding: 9px 12px;
+        border-top: 1px solid var(--border);
+      }
+
+      .place {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .player {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .score {
+        font-weight: 750;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .comment {
+        color: var(--accent);
+        white-space: normal;
+        max-width: 360px;
+      }
+
+      .rounds {
+        white-space: normal;
+        min-width: 210px;
+      }
+
+      .raw-name {
+        color: var(--muted);
+      }
+
+      .delta-positive {
+        color: var(--primary);
+      }
+
+      .delta-negative {
+        color: var(--accent);
+      }
+
+      .sparkline-cell {
+        min-width: 180px;
+      }
+
+      .sparkline {
+        display: block;
+        width: 180px;
+        height: 42px;
+      }
+
+      .sparkline path {
+        fill: none;
+        stroke: var(--primary);
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 2;
+      }
+
+      .sparkline.negative path {
+        stroke: var(--accent);
+      }
+
+      .footer-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 16px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      @media (max-width: 980px) {
+        .app {
+          padding: 16px;
+        }
+
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+
+        .input-panel {
+          min-height: 0;
+        }
+
+        textarea {
+          min-height: 360px;
+        }
+
+        .summary-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 560px) {
+        .topbar,
+        .panel-header,
+        .footer-row {
+          align-items: stretch;
+          flex-direction: column;
+        }
+
+        .actions {
+          justify-content: stretch;
+        }
+
+        .actions button {
+          flex: 1;
+        }
+
+        .summary-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .placement {
+          grid-template-columns: 40px minmax(0, 1fr) auto;
+          gap: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <h1>MapTap Stats</h1>
+        <div class="actions">
+          <button type="button" id="sampleButton">Load Sample</button>
+          <button type="button" id="clearButton">Clear</button>
+          <button type="button" class="primary" id="analyzeButton">Analyze</button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <section class="panel input-panel" aria-labelledby="chatTextLabel">
+          <div class="panel-header">
+            <label id="chatTextLabel" for="chatText">Chat Text</label>
+            <span class="count" id="parseCount">0 results</span>
+          </div>
+          <textarea
+            id="chatText"
+            spellcheck="false"
+            placeholder="Paste iMessage text here"
+          ></textarea>
+          <div class="footer-row">
+            <span id="statusText">Ready</span>
+            <span>Local only</span>
+          </div>
+        </section>
+
+        <div class="right-stack">
+          <section class="summary-grid" aria-label="Summary">
+            <div class="metric">
+              <div class="label">Results</div>
+              <div class="value number" id="metricResults">0</div>
+            </div>
+            <div class="metric">
+              <div class="label">Average</div>
+              <div class="value number" id="metricAverage">0</div>
+            </div>
+            <div class="metric">
+              <div class="label">Best</div>
+              <div class="value number" id="metricBest">0</div>
+            </div>
+            <div class="metric">
+              <div class="label">Players</div>
+              <div class="value number" id="metricPlayers">0</div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="playersHeading">
+            <div class="panel-header">
+              <h2 id="playersHeading">Players</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Player</th>
+                    <th>Games</th>
+                    <th>7D</th>
+                    <th>Avg</th>
+                    <th>Best</th>
+                    <th>Wins</th>
+                    <th>Avg Place</th>
+                  </tr>
+                </thead>
+                <tbody id="playersBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="trendsHeading">
+            <div class="panel-header">
+              <h2 id="trendsHeading">Trends</h2>
+              <span class="count">40+ games</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Player</th>
+                    <th>Games</th>
+                    <th>Overall</th>
+                    <th>Latest 10</th>
+                    <th>First 10</th>
+                    <th>Change</th>
+                    <th>Slope</th>
+                    <th>Rolling</th>
+                  </tr>
+                </thead>
+                <tbody id="trendsBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="daysHeading">
+            <div class="panel-header">
+              <h2 id="daysHeading">Daily Leaderboards</h2>
+            </div>
+            <div class="day-list" id="daysBody"></div>
+          </section>
+
+          <section class="panel" aria-labelledby="resultsHeading">
+            <div class="panel-header">
+              <h2 id="resultsHeading">Parsed Results</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Player</th>
+                    <th>Final</th>
+                    <th>Rounds</th>
+                    <th>Comment</th>
+                  </tr>
+                </thead>
+                <tbody id="resultsBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script src="src/maptap.js"></script>
+    <script>
+      const sampleText = `Player One
+www.maptap.gg June 16
+95🏆 96🥇 95🏆 98🔥 62😐
+Final score: 861
+
+Whoops
+
+Player Two
+www.maptap.gg June 16
+95🏆 98🔥 97🥇 99🔥 84🌟
+Final score: 936
+
+Player Three
+www.maptap.gg June 16
+98🔥 100🎯 96🥈 89🎉 89🎉
+Final score: 924
+
+Player One
+www.maptap.gg June 16
+97🔥 96🔥 95🏆 95🥇 95🥇
+Final score: 953
+
+www.maptap.gg June 15
+98🔥 96🏅 99🔥 96🏅 86😁
+Final score: 938
+
+www.maptap.gg June 2
+99🔥 95🏆 97🏅 100🎯 95🏆
+Final score: 973
+I’m sorry how did these people get (near) perfect on this`;
+
+      const elements = {
+        input: document.getElementById("chatText"),
+        sampleButton: document.getElementById("sampleButton"),
+        clearButton: document.getElementById("clearButton"),
+        analyzeButton: document.getElementById("analyzeButton"),
+        parseCount: document.getElementById("parseCount"),
+        statusText: document.getElementById("statusText"),
+        metricResults: document.getElementById("metricResults"),
+        metricAverage: document.getElementById("metricAverage"),
+        metricBest: document.getElementById("metricBest"),
+        metricPlayers: document.getElementById("metricPlayers"),
+        playersBody: document.getElementById("playersBody"),
+        trendsBody: document.getElementById("trendsBody"),
+        daysBody: document.getElementById("daysBody"),
+        resultsBody: document.getElementById("resultsBody"),
+      };
+
+      elements.sampleButton.addEventListener("click", () => {
+        elements.input.value = sampleText;
+        render();
+      });
+
+      elements.clearButton.addEventListener("click", () => {
+        elements.input.value = "";
+        render();
+        elements.input.focus();
+      });
+
+      elements.analyzeButton.addEventListener("click", render);
+      elements.input.addEventListener("input", render);
+
+      function render() {
+        const results = window.MapTapStats.parseAny(elements.input.value);
+        const stats = window.MapTapStats.buildStats(results);
+
+        elements.parseCount.textContent = `${results.length} ${plural(results.length, "result")}`;
+        elements.statusText.textContent = results.length
+          ? `${results.length} MapTap ${plural(results.length, "entry")} found`
+          : "Ready";
+        elements.metricResults.textContent = String(stats.totalResults);
+        elements.metricAverage.textContent = formatNumber(stats.averageScore);
+        elements.metricBest.textContent = String(stats.bestScore || 0);
+        elements.metricPlayers.textContent = String(stats.players.length);
+
+        renderPlayers(stats.players);
+        renderTrends(stats.trends);
+        renderDays(stats.days);
+        renderResults(stats.results);
+      }
+
+      function renderPlayers(players) {
+        if (!players.length) {
+          elements.playersBody.innerHTML = emptyRow(7, "No players yet");
+          return;
+        }
+
+        elements.playersBody.innerHTML = players
+          .map(
+            (player) => `<tr>
+              <td>${escapeHtml(player.player)}</td>
+              <td class="number">${player.games}</td>
+              <td class="number">${formatOptionalNumber(player.lastSevenAverage)}</td>
+              <td class="number">${formatNumber(player.averageScore)}</td>
+              <td class="number">${player.bestScore}</td>
+              <td class="number">${player.wins}</td>
+              <td class="number">${formatNumber(player.averagePlace)}</td>
+            </tr>`
+          )
+          .join("");
+      }
+
+      function renderTrends(trends) {
+        if (!trends.length) {
+          elements.trendsBody.innerHTML = emptyRow(8, "No players with 40+ games yet");
+          return;
+        }
+
+        elements.trendsBody.innerHTML = trends
+          .map((trend) => {
+            const deltaClass = trend.windowDelta >= 0 ? "delta-positive" : "delta-negative";
+            const slopeClass = trend.slopePer10Games >= 0 ? "delta-positive" : "delta-negative";
+            return `<tr>
+              <td>${escapeHtml(trend.player)}</td>
+              <td class="number">${trend.games}</td>
+              <td class="number">${formatNumber(trend.overallAverage)}</td>
+              <td class="number">${formatNumber(trend.latestWindowAverage)}</td>
+              <td class="number">${formatNumber(trend.firstWindowAverage)}</td>
+              <td class="number ${deltaClass}">${formatSigned(trend.windowDelta)}</td>
+              <td class="number ${slopeClass}">${formatSigned(trend.slopePer10Games)}</td>
+              <td class="sparkline-cell">${renderSparkline(
+                trend.rollingScores,
+                trend.slopePer10Games
+              )}</td>
+            </tr>`;
+          })
+          .join("");
+      }
+
+      function renderDays(days) {
+        if (!days.length) {
+          elements.daysBody.innerHTML = `<div class="empty">No daily results yet</div>`;
+          return;
+        }
+
+        elements.daysBody.innerHTML = days
+          .map(
+            (day) => `<article class="day">
+              <div class="day-title">
+                <h3>${escapeHtml(day.dateLabel)}</h3>
+                <span>${day.games} ${plural(day.games, "player")} · avg ${formatNumber(
+                  day.averageScore
+                )} · spread ${day.spread}</span>
+              </div>
+              <div class="placements">
+                ${day.results
+                  .map(
+                    (result) => `<div class="placement">
+                      <div class="place number">#${result.place}</div>
+                      <div class="player">${escapeHtml(result.player || "Unknown")}</div>
+                      <div class="score">${result.finalScore}</div>
+                    </div>`
+                  )
+                  .join("")}
+              </div>
+            </article>`
+          )
+          .join("");
+      }
+
+      function renderResults(results) {
+        if (!results.length) {
+          elements.resultsBody.innerHTML = emptyRow(5, "No parsed rows yet");
+          return;
+        }
+
+        elements.resultsBody.innerHTML = results
+          .map(
+            (result) => `<tr>
+              <td>${escapeHtml(result.dateLabel)}</td>
+              <td class="raw-name">${escapeHtml(result.player || "Unknown")}</td>
+              <td class="number">${result.finalScore}</td>
+              <td class="rounds">${escapeHtml(formatRounds(result.rounds))}</td>
+              <td class="comment">${escapeHtml(result.comment)}</td>
+            </tr>`
+          )
+          .join("");
+      }
+
+      function emptyRow(span, text) {
+        return `<tr><td class="empty" colspan="${span}">${text}</td></tr>`;
+      }
+
+      function formatRounds(rounds) {
+        return rounds.map((round) => `${round.score}${round.marker}`).join(" ");
+      }
+
+      function formatNumber(value) {
+        return value ? value.toFixed(1).replace(/\.0$/, "") : "0";
+      }
+
+      function formatOptionalNumber(value) {
+        return Number.isFinite(value) ? formatNumber(value) : "—";
+      }
+
+      function formatSigned(value) {
+        const formatted = formatNumber(Math.abs(value));
+        return `${value >= 0 ? "+" : "-"}${formatted}`;
+      }
+
+      function renderSparkline(values, slope) {
+        const path = sparklinePath(values);
+        const className = slope >= 0 ? "sparkline" : "sparkline negative";
+        return `<svg class="${className}" viewBox="0 0 180 42" role="img" aria-hidden="true">
+          <path d="${path}"></path>
+        </svg>`;
+      }
+
+      function sparklinePath(values) {
+        const cleanValues = values.filter((value) => Number.isFinite(value));
+        if (cleanValues.length < 2) return "";
+
+        const min = Math.min(...cleanValues);
+        const max = Math.max(...cleanValues);
+        const range = max - min || 1;
+        const width = 176;
+        const height = 34;
+        const left = 2;
+        const top = 4;
+
+        return cleanValues
+          .map((value, index) => {
+            const x = left + (index / (cleanValues.length - 1)) * width;
+            const y = top + height - ((value - min) / range) * height;
+            return `${index === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`;
+          })
+          .join(" ");
+      }
+
+      function plural(count, word) {
+        return count === 1 ? word : `${word}s`;
+      }
+
+      function escapeHtml(value) {
+        return String(value || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      render();
+    </script>
+  </body>
+</html>
